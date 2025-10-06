@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Search Filter</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #007BFF, #00C3FF);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      color: #333;
+    }
+
+    .container {
+      background: #fff;
+      padding: 30px 40px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      color: #007BFF;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 40px 12px 15px;
+      border: 2px solid #007BFF;
+      border-radius: 10px;
+      outline: none;
+      font-size: 16px;
+      transition: all 0.3s;
+    }
+
+    .search-box input:focus {
+      border-color: #00C3FF;
+      box-shadow: 0 0 8px rgba(0, 195, 255, 0.5);
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 18px;
+      color: #007BFF;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    li {
+      padding: 12px;
+      margin: 5px 0;
+      border-radius: 8px;
+      background: #f7f9fc;
+      transition: all 0.2s ease;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    li:hover {
+      background: #e8f0fe;
+      transform: scale(1.02);
+    }
+
+    li.hidden {
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+      height: 0;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    #noResults {
+      display: none;
+      color: #888;
+      font-style: italic;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 500px) {
+      .container {
+        padding: 25px;
+      }
+      .search-box input {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Smart Filter</h2>
+
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Type to search fruit...">
+      <span class="search-icon">🔎</span>
+    </div>
+
+    <ul id="itemList">
+      <li>Apple</li>
+      <li>Banana</li>
+      <li>Orange</li>
+      <li>Grapes</li>
+      <li>Pineapple</li>
+      <li>Mango</li>
+      <li>Watermelon</li>
+      <li>Strawberry</li>
+      <li>Blueberry</li>
+      <li>Cherry</li>
+    </ul>
+
+    <p id="noResults">No matching results found...</p>
+  </div>
+
+  <script>
+    const searchInput = document.getElementById('searchInput');
+    const listItems = document.querySelectorAll('#itemList li');
+    const noResults = document.getElementById('noResults');
+
+    searchInput.addEventListener('input', () => {
+      const filter = searchInput.value.toLowerCase();
+      let visibleCount = 0;
+
+      listItems.forEach(item => {
+        const text = item.textContent.toLowerCase();
+        const match = text.includes(filter);
+        item.classList.toggle('hidden', !match);
+        if (match) visibleCount++;
+      });
+
+      noResults.style.display = visibleCount ? 'none' : 'block';
+    });
+  </script>
+
+</body>
+</html>

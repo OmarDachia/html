@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Search Filter</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      color: #333;
+    }
+
+    .container {
+      background: #fff;
+      padding: 30px 40px;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+      max-width: 450px;
+      width: 90%;
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+
+    .container:hover {
+      transform: translateY(-5px);
+    }
+
+    h2 {
+      margin-bottom: 25px;
+      color: #764ba2;
+      font-weight: 600;
+      font-size: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 25px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 15px 50px 15px 20px;
+      border: 2px solid #e1e5ee;
+      border-radius: 15px;
+      outline: none;
+      font-size: 16px;
+      transition: all 0.3s;
+      background-color: #f8f9fa;
+    }
+
+    .search-box input:focus {
+      border-color: #764ba2;
+      background-color: white;
+      box-shadow: 0 0 0 3px rgba(118, 75, 162, 0.1);
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 20px;
+      color: #764ba2;
+      transition: transform 0.3s;
+    }
+
+    .search-box:focus-within .search-icon {
+      transform: translateY(-50%) scale(1.1);
+    }
+
+    .results-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      font-size: 14px;
+      color: #6c757d;
+    }
+
+    .clear-btn {
+      background: none;
+      border: none;
+      color: #764ba2;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 5px 10px;
+      border-radius: 5px;
+      transition: background-color 0.2s;
+    }
+
+    .clear-btn:hover {
+      background-color: rgba(118, 75, 162, 0.1);
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      max-height: 300px;
+      overflow-y: auto;
+      border-radius: 10px;
+      border: 1px solid #e1e5ee;
+    }
+
+    li {
+      padding: 15px;
+      margin: 0;
+      border-bottom: 1px solid #f1f3f4;
+      transition: all 0.3s ease;
+      opacity: 1;
+      transform: translateY(0);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    li:last-child {
+      border-bottom: none;
+    }
+
+    li:hover {
+      background: #f0f2ff;
+      transform: translateX(5px);
+    }
+
+    li.hidden {
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+      height: 0;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .fruit-emoji {
+      font-size: 18px;
+    }
+
+    .highlight {
+      background-color: #fffacd;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    #noResults {
+      display: none;
+      color: #888;
+      font-style: italic;
+      margin-top: 20px;
+      padding: 20px;
+      background-color: #f8f9fa;
+      border-radius: 10px;
+    }
+
+    .footer {
+      margin-top: 20px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.7);
+      text-align: center;
+    }
+
+    /* Custom scrollbar */
+    ul::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ul::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 0 10px 10px 0;
+    }
+
+    ul::-webkit-scrollbar-thumb {
+      background: #c5c5c5;
+      border-radius: 10px;
+    }
+
+    ul::-webkit-scrollbar-thumb:hover {
+      background: #764ba2;
+    }
+
+    @media (max-width: 500px) {
+      .container {
+        padding: 25px;
+      }
+      .search-box input {
+        font-size: 14px;
+      }
+      h2 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2><span>🔍</span> Smart Filter</h2>
+
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search for fruits...">
+      <span class="search-icon">🔎</span>
+    </div>
+
+    <div class="results-info">
+      <span id="resultsCount">10 items</span>
+      <button class="clear-btn" id="clearBtn">Clear</button>
+    </div>
+
+    <ul id="itemList">
+      <li><span class="fruit-emoji">🍎</span> <span class="fruit-name">Apple</span></li>
+      <li><span class="fruit-emoji">🍌</span> <span class="fruit-name">Banana</span></li>
+      <li><span class="fruit-emoji">🍊</span> <span class="fruit-name">Orange</span></li>
+      <li><span class="fruit-emoji">🍇</span> <span class="fruit-name">Grapes</span></li>
+      <li><span class="fruit-emoji">🍍</span> <span class="fruit-name">Pineapple</span></li>
+      <li><span class="fruit-emoji">🥭</span> <span class="fruit-name">Mango</span></li>
+      <li><span class="fruit-emoji">🍉</span> <span class="fruit-name">Watermelon</span></li>
+      <li><span class="fruit-emoji">🍓</span> <span class="fruit-name">Strawberry</span></li>
+      <li><span class="fruit-emoji">🫐</span> <span class="fruit-name">Blueberry</span></li>
+      <li><span class="fruit-emoji">🍒</span> <span class="fruit-name">Cherry</span></li>
+    </ul>
+
+    <p id="noResults">No matching results found. Try a different search term.</p>
+  </div>
+
+  <div class="footer">
+    Smart Search Filter with enhanced UI/UX
+  </div>
+
+  <script>
+    const searchInput = document.getElementById('searchInput');
+    const listItems = document.querySelectorAll('#itemList li');
+    const noResults = document.getElementById('noResults');
+    const resultsCount = document.getElementById('resultsCount');
+    const clearBtn = document.getElementById('clearBtn');
+    const fruitNames = document.querySelectorAll('.fruit-name');
+    
+    function updateSearchResults() {
+      const filter = searchInput.value.toLowerCase();
+      let visibleCount = 0;
+
+      listItems.forEach((item, index) => {
+        const text = fruitNames[index].textContent.toLowerCase();
+        const match = text.includes(filter);
+        
+
+        
+        if (filter && match) {
+          const regex = new RegExp(`(${filter})`, 'gi');
+          fruitNames[index].innerHTML = text.replace(regex, '<span class="highlight">$1</span>');
+        } else {
+          fruitNames[index].innerHTML = text;
+        }
+        
+        item.classList.toggle('hidden', !match);
+        if (match) visibleCount++;
+      });
+
+      
+      resultsCount.textContent = `${visibleCount} ${visibleCount === 1 ? 'item' : 'items'}`;
+      
+      
+      noResults.style.display = visibleCount ? 'none' : 'block';
+    }
+    
+    searchInput.addEventListener('input', updateSearchResults);
+    
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchInput.focus();
+      updateSearchResults();
+    });
+    
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        searchInput.focus();
+      }
+    });
+    
+    window.addEventListener('load', () => {
+      searchInput.focus();
+    });
+  </script>
+
+</body>
+</html>
